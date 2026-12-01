@@ -1,5 +1,6 @@
 package com.example.mobileproject.ui.statistics
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,8 +16,11 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.mobileproject.data.local.QuizResultEntity
 import com.example.mobileproject.ui.components.QuizButton
+import com.example.mobileproject.ui.theme.MobileProjectTheme
 
 @Composable
 fun StatisticsScreen(state: StatisticsState, onBack: () -> Unit) {
@@ -73,5 +77,31 @@ private fun StatisticCard(label: String, value: String) {
             Text(value, style = MaterialTheme.typography.headlineSmall)
             Text(label, style = MaterialTheme.typography.bodyMedium)
         }
+    }
+}
+
+@Preview(name = "Empty history", showBackground = true)
+@Composable
+private fun EmptyStatisticsPreview() {
+    MobileProjectTheme {
+        StatisticsScreen(StatisticsState.Ready(calculateStatistics(emptyList())), onBack = {})
+    }
+}
+
+@Preview(
+    name = "Compact dark statistics",
+    showBackground = true,
+    widthDp = 320,
+    heightDp = 520,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
+@Composable
+private fun CompactStatisticsPreview() {
+    val history = listOf(
+        QuizResultEntity(topic = "Math", score = 4, total = 5),
+        QuizResultEntity(topic = "Science", score = 2, total = 3)
+    )
+    MobileProjectTheme {
+        StatisticsScreen(StatisticsState.Ready(calculateStatistics(history)), onBack = {})
     }
 }
