@@ -93,7 +93,7 @@ fun QuizScreen(
 @Composable
 private fun QuizScreenPreview() {
     val previewViewModel = remember {
-        QuizViewModel(loadQuestions = { questionsFor(it) }, saveResult = {}).apply { startQuiz("Math") }
+        QuizViewModel(loadQuestions = { topic, _ -> questionsFor(topic) }, saveResult = {}).apply { startQuiz("Math") }
     }
 
     MobileProjectTheme {

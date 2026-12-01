@@ -36,7 +36,7 @@ class QuizViewModelTest {
     @Test
     fun retriesTheSameTopicAfterErrorAndEmptyResponses() = runTest {
         val calls = mutableListOf<String>()
-        val quiz = QuizViewModel(loadQuestions = { topic ->
+        val quiz = QuizViewModel(loadQuestions = { topic, _ ->
             calls += topic
             when (calls.size) {
                 1 -> throw IOException("Offline")
@@ -64,7 +64,7 @@ class QuizViewModelTest {
     @Test
     fun changingTopicCancelsTheOldRequest() = runTest {
         var wasCancelled = false
-        val quiz = QuizViewModel(loadQuestions = { topic ->
+        val quiz = QuizViewModel(loadQuestions = { topic, _ ->
             if (topic == "Math") {
                 try {
                     awaitCancellation()
@@ -88,7 +88,7 @@ class QuizViewModelTest {
     @Test
     fun publishesTheScoreOnceAndResetsOnlyTheCurrentAttempt() = runTest {
         val saved = mutableListOf<QuizResult>()
-        val quiz = QuizViewModel(loadQuestions = { questionsFor(it) }, saveResult = { saved += it })
+        val quiz = QuizViewModel(loadQuestions = { topic, _ -> questionsFor(topic) }, saveResult = { saved += it })
         quiz.startQuiz("Math")
         runCurrent()
         assertFalse(quiz.nextQuestion())
@@ -117,7 +117,7 @@ class QuizViewModelTest {
     @Test
     fun failedWriteKeepsTheCompletedScoreAvailable() = runTest {
         val quiz = QuizViewModel(
-            loadQuestions = { questionsFor(it).take(1) },
+            loadQuestions = { topic, _ -> questionsFor(topic).take(1) },
             saveResult = { throw IOException("Disk write failed") }
         )
         quiz.startQuiz("Math")

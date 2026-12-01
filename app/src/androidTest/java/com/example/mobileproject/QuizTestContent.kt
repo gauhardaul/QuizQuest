@@ -16,7 +16,7 @@ internal fun ComposeContentTestRule.setQuizTestContent() {
     setContent {
         val repository = remember { HistoryRepository(TestHistoryDao()) }
         val quizViewModel = remember {
-            QuizViewModel(loadQuestions = { questionsFor(it) }, saveResult = repository::save)
+            QuizViewModel(loadQuestions = { topic, _ -> questionsFor(topic) }, saveResult = repository::save)
         }
         val historyViewModel = remember { HistoryViewModel(repository) }
 
