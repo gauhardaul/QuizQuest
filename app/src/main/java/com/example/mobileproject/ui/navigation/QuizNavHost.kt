@@ -6,6 +6,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
@@ -36,6 +39,8 @@ fun QuizNavHost(
 ) {
 
     val navController = rememberNavController()
+    var selectedDifficulty by rememberSaveable { mutableStateOf(QuizConfig().difficulty) }
+    var selectedAmount by rememberSaveable { mutableStateOf(QuizConfig().amount) }
 
     NavHost(
         navController = navController,
@@ -48,8 +53,13 @@ fun QuizNavHost(
             TopicsScreen(
                 darkTheme = darkTheme,
                 onDarkThemeChange = onDarkThemeChange,
+                config = QuizConfig(selectedDifficulty, selectedAmount),
+                onConfigChange = { config ->
+                    selectedDifficulty = config.difficulty
+                    selectedAmount = config.amount
+                },
                 onTopicClick = { topic ->
-                    val config = QuizConfig()
+                    val config = QuizConfig(selectedDifficulty, selectedAmount)
                     quizViewModel.startQuiz(topic, config)
                     navController.navigate(quizRoute(topic, config))
                 },

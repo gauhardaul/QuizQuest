@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mobileproject.data.QuizConfig
 import com.example.mobileproject.ui.components.QuizButton
 import com.example.mobileproject.ui.theme.MobileProjectTheme
 
@@ -35,7 +36,9 @@ fun TopicsScreen(
     onHistoryClick: () -> Unit,
     viewModel: TopicsViewModel = viewModel(),
     darkTheme: Boolean = false,
-    onDarkThemeChange: ((Boolean) -> Unit)? = null
+    onDarkThemeChange: ((Boolean) -> Unit)? = null,
+    config: QuizConfig = QuizConfig(),
+    onConfigChange: ((QuizConfig) -> Unit)? = null
 ) {
 
     val topics by viewModel.topics.collectAsState()
@@ -66,6 +69,10 @@ fun TopicsScreen(
                     Switch(checked = darkTheme, onCheckedChange = null)
                 }
             }
+        }
+
+        if (onConfigChange != null) {
+            item { QuizConfigSelector(config, onConfigChange) }
         }
 
         items(topics, key = { it.name }) { topic ->
