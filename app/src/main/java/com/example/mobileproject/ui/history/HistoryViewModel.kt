@@ -19,6 +19,17 @@ class HistoryViewModel(
     private val _error = MutableStateFlow<String?>(null)
     val error = _error.asStateFlow()
 
+    private val _options = MutableStateFlow(HistoryOptions())
+    val options = _options.asStateFlow()
+
+    fun selectTopic(topic: HistoryTopic) {
+        _options.value = _options.value.copy(topic = topic)
+    }
+
+    fun selectSort(sort: HistorySort) {
+        _options.value = _options.value.copy(sort = sort)
+    }
+
     val history: StateFlow<List<QuizResultEntity>?> = repository.history
         .catch {
             _error.value = "Could not load history."
