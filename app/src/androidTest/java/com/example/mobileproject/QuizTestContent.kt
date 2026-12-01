@@ -11,6 +11,7 @@ import com.example.mobileproject.data.repository.HistoryRepository
 import com.example.mobileproject.ui.history.HistoryViewModel
 import com.example.mobileproject.ui.navigation.QuizNavHost
 import com.example.mobileproject.ui.quiz.QuizViewModel
+import com.example.mobileproject.ui.statistics.StatisticsViewModel
 import com.example.mobileproject.ui.theme.MobileProjectTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -23,9 +24,14 @@ internal fun ComposeContentTestRule.setQuizTestContent(
             QuizViewModel(loadQuestions = loadQuestions, saveResult = repository::save)
         }
         val historyViewModel = remember { HistoryViewModel(repository) }
+        val statisticsViewModel = remember { StatisticsViewModel(repository) }
 
         MobileProjectTheme {
-            QuizNavHost(quizViewModel = quizViewModel, historyViewModel = historyViewModel)
+            QuizNavHost(
+                quizViewModel = quizViewModel,
+                historyViewModel = historyViewModel,
+                statisticsViewModel = statisticsViewModel
+            )
         }
     }
 }

@@ -31,6 +31,7 @@ import com.example.mobileproject.ui.theme.MobileProjectTheme
 import com.example.mobileproject.ui.navigation.QuizNavHost
 import com.example.mobileproject.ui.settings.SettingsViewModel
 import com.example.mobileproject.ui.settings.SettingsViewModelFactory
+import com.example.mobileproject.ui.statistics.StatisticsViewModel
 
 class MainActivity : ComponentActivity() {
     private val historyRepository by lazy {
@@ -42,6 +43,10 @@ class MainActivity : ComponentActivity() {
     }
     private val historyViewModel by viewModels<HistoryViewModel> {
         viewModelFactory { initializer { HistoryViewModel(historyRepository) } }
+    }
+
+    private val statisticsViewModel by viewModels<StatisticsViewModel> {
+        viewModelFactory { initializer { StatisticsViewModel(historyRepository) } }
     }
 
     private val settingsViewModel by viewModels<SettingsViewModel> { SettingsViewModelFactory }
@@ -76,6 +81,7 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.padding(innerPadding),
                         quizViewModel = quizViewModel,
                         historyViewModel = historyViewModel,
+                        statisticsViewModel = statisticsViewModel,
                         darkTheme = darkTheme,
                         onDarkThemeChange = settingsViewModel::setDarkTheme
                     )

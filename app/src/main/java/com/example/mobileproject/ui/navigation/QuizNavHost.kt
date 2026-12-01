@@ -22,6 +22,8 @@ import com.example.mobileproject.ui.history.HistoryViewModel
 import com.example.mobileproject.ui.quiz.QuizScreen
 import com.example.mobileproject.ui.quiz.QuizViewModel
 import com.example.mobileproject.ui.results.ResultsScreen
+import com.example.mobileproject.ui.statistics.StatisticsScreen
+import com.example.mobileproject.ui.statistics.StatisticsViewModel
 import com.example.mobileproject.ui.topics.TopicsScreen
 
 private const val quizDestination = "quiz/{topicId}?difficulty={difficulty}&amount={amount}"
@@ -34,6 +36,7 @@ fun QuizNavHost(
     modifier: Modifier = Modifier,
     quizViewModel: QuizViewModel,
     historyViewModel: HistoryViewModel,
+    statisticsViewModel: StatisticsViewModel,
     darkTheme: Boolean = false,
     onDarkThemeChange: ((Boolean) -> Unit)? = null
 ) {
@@ -151,8 +154,14 @@ fun QuizNavHost(
                 onBack = { navController.navigateUp() },
                 onSaveNote = historyViewModel::updateNote,
                 onDelete = historyViewModel::delete,
-                error = error
+                error = error,
+                onStatistics = { navController.navigate("statistics") }
             )
+        }
+
+        composable("statistics") {
+            val state by statisticsViewModel.state.collectAsState()
+            StatisticsScreen(state = state, onBack = { navController.navigateUp() })
         }
     }
 }

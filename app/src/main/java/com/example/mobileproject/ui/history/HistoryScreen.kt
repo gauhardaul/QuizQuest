@@ -29,7 +29,8 @@ fun HistoryScreen(
     onSaveNote: (Long, String) -> Unit,
     onDelete: (Long) -> Unit,
     modifier: Modifier = Modifier,
-    error: String? = null
+    error: String? = null,
+    onStatistics: () -> Unit
 ) {
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var deletingId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -38,7 +39,13 @@ fun HistoryScreen(
         modifier = modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("History", style = MaterialTheme.typography.headlineLarge)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text("History", style = MaterialTheme.typography.headlineLarge)
+            TextButton(onClick = onStatistics) { Text("Statistics") }
+        }
         if (error != null) {
             Text(error, color = MaterialTheme.colorScheme.error)
         }
