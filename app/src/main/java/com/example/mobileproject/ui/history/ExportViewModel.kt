@@ -23,11 +23,18 @@ class ExportViewModel(private val repository: FileExportRepository) : ViewModel(
     private val _state = MutableStateFlow<ExportState>(ExportState.Idle)
     val state: StateFlow<ExportState> = _state.asStateFlow()
 
+    fun dismissResult() {
+        if (_state.value != ExportState.Saving) _state.value = ExportState.Idle
+    }
+
     fun export(uri: Uri, rows: List<QuizResultEntity>) {
+        if (_state.value == ExportState.Saving || rows.isEmpty()) return
+
+        val snapshot = rows.toList()
         _state.value = ExportState.Saving
         viewModelScope.launch {
             try {
-                repository.export(uri, rows)
+                repository.export(uri, snapshot)
                 _state.value = ExportState.Success
             } catch (error: CancellationException) {
                 _state.value = ExportState.Idle
