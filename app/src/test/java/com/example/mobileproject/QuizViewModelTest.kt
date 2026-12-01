@@ -1,5 +1,7 @@
 package com.example.mobileproject
 
+import com.example.mobileproject.data.QuizConfig
+import com.example.mobileproject.data.QuizDifficulty
 import com.example.mobileproject.data.QuizResult
 import com.example.mobileproject.data.questionsFor
 import com.example.mobileproject.ui.quiz.QuizLoadState
@@ -35,9 +37,10 @@ class QuizViewModelTest {
 
     @Test
     fun retriesTheSameTopicAfterErrorAndEmptyResponses() = runTest {
-        val calls = mutableListOf<String>()
-        val quiz = QuizViewModel(loadQuestions = { topic, _ ->
-            calls += topic
+        val calls = mutableListOf<Pair<String, QuizConfig>>()
+        val config = QuizConfig(QuizDifficulty.Hard, 10)
+        val quiz = QuizViewModel(loadQuestions = { topic, requested ->
+            calls += topic to requested
             when (calls.size) {
                 1 -> throw IOException("Offline")
                 2 -> emptyList()
@@ -45,7 +48,7 @@ class QuizViewModelTest {
             }
         }, saveResult = {})
 
-        quiz.startQuiz("IT")
+        quiz.startQuiz("IT", config)
         assertEquals(QuizLoadState.Loading, quiz.uiState.value.loadState)
         runCurrent()
         assertEquals(QuizLoadState.Error, quiz.uiState.value.loadState)
@@ -57,7 +60,8 @@ class QuizViewModelTest {
         quiz.retry()
         runCurrent()
         assertEquals(QuizLoadState.Success, quiz.uiState.value.loadState)
-        assertEquals(listOf("IT", "IT", "IT"), calls)
+        assertEquals(List(3) { "IT" to config }, calls)
+        assertEquals(config, quiz.uiState.value.config)
         assertEquals(3, quiz.uiState.value.questions.size)
     }
 
