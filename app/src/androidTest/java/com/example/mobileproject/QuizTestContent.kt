@@ -2,6 +2,8 @@ package com.example.mobileproject
 
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import com.example.mobileproject.data.Question
+import com.example.mobileproject.data.QuizConfig
 import com.example.mobileproject.data.local.QuizResultDao
 import com.example.mobileproject.data.local.QuizResultEntity
 import com.example.mobileproject.data.questionsFor
@@ -12,11 +14,13 @@ import com.example.mobileproject.ui.quiz.QuizViewModel
 import com.example.mobileproject.ui.theme.MobileProjectTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 
-internal fun ComposeContentTestRule.setQuizTestContent() {
+internal fun ComposeContentTestRule.setQuizTestContent(
+    loadQuestions: suspend (String, QuizConfig) -> List<Question> = { topic, _ -> questionsFor(topic) }
+) {
     setContent {
         val repository = remember { HistoryRepository(TestHistoryDao()) }
         val quizViewModel = remember {
-            QuizViewModel(loadQuestions = { topic, _ -> questionsFor(topic) }, saveResult = repository::save)
+            QuizViewModel(loadQuestions = loadQuestions, saveResult = repository::save)
         }
         val historyViewModel = remember { HistoryViewModel(repository) }
 
