@@ -134,13 +134,25 @@ fun HistoryScreen(
             }
         }
 
-        Button(
-            onClick = onExport,
-            enabled = !history.isNullOrEmpty() && exportState != ExportState.Saving &&
-                exportState != ExportState.ChoosingFile,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Export History")
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                "Exports all saved attempts, including those hidden by filters.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            when (exportState) {
+                ExportState.Saving -> Text("Exporting history…")
+                ExportState.Success -> Text("History exported.")
+                is ExportState.Error -> Text(exportState.message, color = MaterialTheme.colorScheme.error)
+                ExportState.Idle, ExportState.ChoosingFile -> Unit
+            }
+            Button(
+                onClick = onExport,
+                enabled = !history.isNullOrEmpty() && exportState != ExportState.Saving &&
+                    exportState != ExportState.ChoosingFile,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Export History")
+            }
         }
 
         QuizButton(text = "Back", onClick = onBack, isSecondary = true)
