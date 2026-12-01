@@ -149,13 +149,16 @@ fun QuizNavHost(
         composable("history") {
             val history by historyViewModel.history.collectAsState()
             val error by historyViewModel.error.collectAsState()
+            val options by historyViewModel.options.collectAsState()
             HistoryScreen(
                 history = history,
                 onBack = { navController.navigateUp() },
                 onSaveNote = historyViewModel::updateNote,
                 onDelete = historyViewModel::delete,
                 error = error,
-                onStatistics = { navController.navigate("statistics") }
+                onStatistics = { navController.navigate("statistics") },
+                options = options,
+                onTopicSelected = historyViewModel::selectTopic
             )
         }
 

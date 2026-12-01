@@ -1,5 +1,6 @@
 package com.example.mobileproject.ui.history
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,13 +9,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -30,8 +34,11 @@ fun HistoryScreen(
     onDelete: (Long) -> Unit,
     modifier: Modifier = Modifier,
     error: String? = null,
-    onStatistics: () -> Unit
+    onStatistics: () -> Unit,
+    options: HistoryOptions,
+    onTopicSelected: (HistoryTopic) -> Unit
 ) {
+    val visibleHistory = remember(history, options) { history?.let(options::applyTo) }
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var deletingId by rememberSaveable { mutableStateOf<Long?>(null) }
 
@@ -54,13 +61,30 @@ fun HistoryScreen(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            if (history == null) {
-                item { CircularProgressIndicator() }
-            } else if (history.isEmpty() && error == null) {
-                item { Text("No results yet") }
+            item {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    for (topic in HistoryTopic.entries) {
+                        FilterChip(
+                            selected = options.topic == topic,
+                            onClick = { onTopicSelected(topic) },
+                            label = { Text(topic.label) }
+                        )
+                    }
+                }
             }
 
-            items(history.orEmpty(), key = { it.id }) { result ->
+            if (visibleHistory == null) {
+                item { CircularProgressIndicator() }
+            } else if (visibleHistory.isEmpty() && error == null) {
+                item {
+                    Text(if (history.isNullOrEmpty()) "No results yet" else "No attempts for this topic.")
+                }
+            }
+
+            items(visibleHistory.orEmpty(), key = { it.id }) { result ->
                 Column {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
