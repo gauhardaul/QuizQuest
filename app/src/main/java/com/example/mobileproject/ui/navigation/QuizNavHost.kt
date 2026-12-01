@@ -93,7 +93,7 @@ fun QuizNavHost(
                 total = result.total,
                 saveFailed = saveFailed,
                 onRetryClick = {
-                    quizViewModel.startQuiz(result.topic)
+                    quizViewModel.startQuiz(result.topic, quizViewModel.uiState.value.config)
                     navController.navigate("quiz/${result.topic}") {
                         popUpTo("topics")
                     }
