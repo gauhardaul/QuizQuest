@@ -1,5 +1,7 @@
 package com.example.mobileproject
 
+import com.example.mobileproject.data.QuizConfig
+import com.example.mobileproject.data.QuizDifficulty
 import com.example.mobileproject.data.remote.TriviaApiService
 import com.example.mobileproject.data.remote.TriviaQuestionDto
 import com.example.mobileproject.data.remote.TriviaResponse
@@ -24,6 +26,7 @@ class QuizRepositoryTest {
         for ((topic, category) in mapOf("Math" to 19, "IT" to 18, "Science" to 17)) {
             val question = repository.getQuestions(topic).single()
             assertEquals(listOf(3, category), api.request)
+            assertEquals(null, api.requestedDifficulty)
             assertEquals("What is 2 + 2?", question.text)
             assertEquals("4", question.correctAnswer)
             assertEquals(4, question.options.size)
@@ -67,11 +70,30 @@ class QuizRepositoryTest {
         assertEquals("Trivia service returned an invalid question.", error?.message)
     }
 
+    @Test
+    fun sendsTheSelectedSizeAndDifficultyAndKeepsEmptyResponses() = runBlocking {
+        val api = FakeTriviaApi(TriviaResponse(1, emptyList()))
+        val repository = QuizRepository(api)
+        val config = QuizConfig(difficulty = QuizDifficulty.Hard, amount = 10)
+
+        assertTrue(repository.getQuestions("Science", config).isEmpty())
+        assertEquals(listOf(10, 17), api.request)
+        assertEquals("hard", api.requestedDifficulty)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsUnsupportedQuizSizes() {
+        QuizConfig(amount = 7)
+    }
+
     private class FakeTriviaApi(
         private val response: TriviaResponse,
         private val failure: HttpException? = null
     ) : TriviaApiService {
         var request: List<Int> = emptyList()
+            private set
+
+        var requestedDifficulty: String? = null
             private set
 
         override suspend fun getQuestions(
@@ -82,6 +104,7 @@ class QuizRepositoryTest {
             difficulty: String?
         ): TriviaResponse {
             request = listOf(amount, category)
+            requestedDifficulty = difficulty
             assertEquals("multiple", type)
             assertEquals("url3986", encoding)
             failure?.let { throw it }
