@@ -31,6 +31,9 @@ data class QuizUiState(
     val score: Int = 0,
     val isFinished: Boolean = false
 ) {
+    val answerProgress: Float
+        get() = if (questions.isEmpty()) 0f else questionIndex.toFloat() / questions.size
+
     val currentQuestion: Question?
         get() = questions.getOrNull(questionIndex)
 }
