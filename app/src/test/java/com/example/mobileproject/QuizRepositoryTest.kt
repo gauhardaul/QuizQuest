@@ -78,7 +78,8 @@ class QuizRepositoryTest {
             amount: Int,
             category: Int,
             type: String,
-            encoding: String
+            encoding: String,
+            difficulty: String?
         ): TriviaResponse {
             request = listOf(amount, category)
             assertEquals("multiple", type)
