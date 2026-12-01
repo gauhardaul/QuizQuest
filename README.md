@@ -56,3 +56,14 @@ Week 14 contributions are organized in four areas:
 - Nurzhan — quiz configuration, retry, progress, and navigation.
 - Ayaulym — statistics, screen presentation, and documentation.
 - Gauhar — history filters, sorting, and the export interaction.
+
+## Filter and export history
+
+Use the topic chips to filter the history. Choose **Newest first** or
+**Highest score** to change the order. Highest score compares percentages, so
+attempts with different numbers of questions can be compared.
+
+Choose **Export History**, then select a destination and filename in Android's
+system file picker. The UTF-8 CSV includes all saved attempts and their notes.
+Filters and sorting affect the display only. Export uses locally saved results
+and can be used without a network connection.
