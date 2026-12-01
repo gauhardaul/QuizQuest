@@ -133,4 +133,28 @@ class QuizViewModelTest {
         assertEquals(QuizResult("Math", 1, 1), quiz.completedResult.value)
         assertTrue(quiz.saveFailed.value)
     }
+
+    @Test
+    fun progressAndScoreUseTheQuestionsActuallyReturned() = runTest {
+        val saved = mutableListOf<QuizResult>()
+        val quiz = QuizViewModel(
+            loadQuestions = { topic, _ -> questionsFor(topic).take(2) },
+            saveResult = { saved += it }
+        )
+
+        quiz.startQuiz("Math", QuizConfig(QuizDifficulty.Medium, 5))
+        runCurrent()
+        assertEquals(0f, quiz.uiState.value.answerProgress, 0.001f)
+
+        quiz.selectAnswer("4")
+        assertFalse(quiz.nextQuestion())
+        assertEquals(0.5f, quiz.uiState.value.answerProgress, 0.001f)
+
+        quiz.selectAnswer("18")
+        assertTrue(quiz.nextQuestion())
+        assertFalse(quiz.nextQuestion())
+        runCurrent()
+        assertEquals(1f, quiz.uiState.value.answerProgress, 0.001f)
+        assertEquals(listOf(QuizResult("Math", 1, 2)), saved)
+    }
 }
