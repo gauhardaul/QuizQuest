@@ -14,6 +14,7 @@ import java.io.IOException
 
 sealed interface ExportState {
     data object Idle : ExportState
+    data object ChoosingFile : ExportState
     data object Saving : ExportState
     data object Success : ExportState
     data class Error(val message: String) : ExportState
@@ -23,14 +24,34 @@ class ExportViewModel(private val repository: FileExportRepository) : ViewModel(
     private val _state = MutableStateFlow<ExportState>(ExportState.Idle)
     val state: StateFlow<ExportState> = _state.asStateFlow()
 
-    fun dismissResult() {
-        if (_state.value != ExportState.Saving) _state.value = ExportState.Idle
+    private var pendingRows: List<QuizResultEntity>? = null
+
+    fun beginExport(rows: List<QuizResultEntity>): Boolean {
+        if (_state.value == ExportState.ChoosingFile || _state.value == ExportState.Saving ||
+            rows.isEmpty()
+        ) return false
+
+        pendingRows = rows.toList()
+        _state.value = ExportState.ChoosingFile
+        return true
     }
 
-    fun export(uri: Uri, rows: List<QuizResultEntity>) {
-        if (_state.value == ExportState.Saving || rows.isEmpty()) return
+    fun onDocumentSelected(uri: Uri?) {
+        val snapshot = pendingRows ?: return
+        pendingRows = null
+        if (uri == null) {
+            _state.value = ExportState.Idle
+            return
+        }
+        export(uri, snapshot)
+    }
 
-        val snapshot = rows.toList()
+    fun onDocumentPickerUnavailable() {
+        pendingRows = null
+        _state.value = ExportState.Error("Could not open the file picker.")
+    }
+
+    private fun export(uri: Uri, snapshot: List<QuizResultEntity>) {
         _state.value = ExportState.Saving
         viewModelScope.launch {
             try {
