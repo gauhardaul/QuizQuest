@@ -2,6 +2,7 @@
 package com.example.mobileproject.ui.topics
 
 import android.content.res.Configuration
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -121,7 +122,10 @@ private fun TopicsScreenPreview() {
         TopicsScreen(
             viewModel = previewViewModel,
             onTopicClick = {},
-            onHistoryClick = {}
+            onHistoryClick = {},
+            darkTheme = isSystemInDarkTheme(),
+            onDarkThemeChange = {},
+            onConfigChange = {}
         )
     }
 }
