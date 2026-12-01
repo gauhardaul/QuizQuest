@@ -1,13 +1,16 @@
 package com.example.mobileproject
 
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import com.example.mobileproject.data.Question
 import com.example.mobileproject.data.QuizConfig
 import com.example.mobileproject.data.local.QuizResultDao
 import com.example.mobileproject.data.local.QuizResultEntity
 import com.example.mobileproject.data.questionsFor
+import com.example.mobileproject.data.repository.FileExportRepository
 import com.example.mobileproject.data.repository.HistoryRepository
+import com.example.mobileproject.ui.history.ExportViewModel
 import com.example.mobileproject.ui.history.HistoryViewModel
 import com.example.mobileproject.ui.navigation.QuizNavHost
 import com.example.mobileproject.ui.quiz.QuizViewModel
@@ -19,6 +22,8 @@ internal fun ComposeContentTestRule.setQuizTestContent(
     loadQuestions: suspend (String, QuizConfig) -> List<Question> = { topic, _ -> questionsFor(topic) }
 ) {
     setContent {
+        val resolver = LocalContext.current.contentResolver
+        val exportViewModel = remember { ExportViewModel(FileExportRepository(resolver)) }
         val repository = remember { HistoryRepository(TestHistoryDao()) }
         val quizViewModel = remember {
             QuizViewModel(loadQuestions = loadQuestions, saveResult = repository::save)
@@ -30,7 +35,8 @@ internal fun ComposeContentTestRule.setQuizTestContent(
             QuizNavHost(
                 quizViewModel = quizViewModel,
                 historyViewModel = historyViewModel,
-                statisticsViewModel = statisticsViewModel
+                statisticsViewModel = statisticsViewModel,
+                exportViewModel = exportViewModel
             )
         }
     }

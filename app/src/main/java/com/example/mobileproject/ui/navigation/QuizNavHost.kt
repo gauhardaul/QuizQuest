@@ -1,7 +1,10 @@
 
 package com.example.mobileproject.ui.navigation
 
+import android.content.ActivityNotFoundException
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -17,6 +20,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.mobileproject.data.QuizConfig
 import com.example.mobileproject.data.QuizDifficulty
+import com.example.mobileproject.ui.history.ExportViewModel
 import com.example.mobileproject.ui.history.HistoryScreen
 import com.example.mobileproject.ui.history.HistoryViewModel
 import com.example.mobileproject.ui.quiz.QuizScreen
@@ -37,6 +41,7 @@ fun QuizNavHost(
     quizViewModel: QuizViewModel,
     historyViewModel: HistoryViewModel,
     statisticsViewModel: StatisticsViewModel,
+    exportViewModel: ExportViewModel,
     darkTheme: Boolean = false,
     onDarkThemeChange: ((Boolean) -> Unit)? = null
 ) {
@@ -150,6 +155,12 @@ fun QuizNavHost(
             val history by historyViewModel.history.collectAsState()
             val error by historyViewModel.error.collectAsState()
             val options by historyViewModel.options.collectAsState()
+            val exportState by exportViewModel.state.collectAsState()
+            val documentPicker = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.CreateDocument("text/csv"),
+                onResult = exportViewModel::onDocumentSelected
+            )
+
             HistoryScreen(
                 history = history,
                 onBack = { navController.navigateUp() },
@@ -159,7 +170,17 @@ fun QuizNavHost(
                 onStatistics = { navController.navigate("statistics") },
                 options = options,
                 onTopicSelected = historyViewModel::selectTopic,
-                onSortSelected = historyViewModel::selectSort
+                onSortSelected = historyViewModel::selectSort,
+                exportState = exportState,
+                onExport = {
+                    if (exportViewModel.beginExport(history.orEmpty())) {
+                        try {
+                            documentPicker.launch("quiz_history.csv")
+                        } catch (_: ActivityNotFoundException) {
+                            exportViewModel.onDocumentPickerUnavailable()
+                        }
+                    }
+                }
             )
         }
 

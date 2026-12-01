@@ -24,7 +24,9 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.mobileproject.data.local.QuizDatabase
+import com.example.mobileproject.data.repository.FileExportRepository
 import com.example.mobileproject.data.repository.HistoryRepository
+import com.example.mobileproject.ui.history.ExportViewModel
 import com.example.mobileproject.ui.history.HistoryViewModel
 import com.example.mobileproject.ui.quiz.QuizViewModel
 import com.example.mobileproject.ui.theme.MobileProjectTheme
@@ -47,6 +49,10 @@ class MainActivity : ComponentActivity() {
 
     private val statisticsViewModel by viewModels<StatisticsViewModel> {
         viewModelFactory { initializer { StatisticsViewModel(historyRepository) } }
+    }
+
+    private val exportViewModel by viewModels<ExportViewModel> {
+        viewModelFactory { initializer { ExportViewModel(FileExportRepository(contentResolver)) } }
     }
 
     private val settingsViewModel by viewModels<SettingsViewModel> { SettingsViewModelFactory }
@@ -82,6 +88,7 @@ class MainActivity : ComponentActivity() {
                         quizViewModel = quizViewModel,
                         historyViewModel = historyViewModel,
                         statisticsViewModel = statisticsViewModel,
+                        exportViewModel = exportViewModel,
                         darkTheme = darkTheme,
                         onDarkThemeChange = settingsViewModel::setDarkTheme
                     )

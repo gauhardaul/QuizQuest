@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.DropdownMenu
@@ -40,7 +41,9 @@ fun HistoryScreen(
     onStatistics: () -> Unit,
     options: HistoryOptions,
     onTopicSelected: (HistoryTopic) -> Unit,
-    onSortSelected: (HistorySort) -> Unit
+    onSortSelected: (HistorySort) -> Unit,
+    exportState: ExportState,
+    onExport: () -> Unit
 ) {
     val visibleHistory = remember(history, options) { history?.let(options::applyTo) }
     var sortMenuOpen by remember { mutableStateOf(false) }
@@ -129,6 +132,15 @@ fun HistoryScreen(
                     }
                 }
             }
+        }
+
+        Button(
+            onClick = onExport,
+            enabled = !history.isNullOrEmpty() && exportState != ExportState.Saving &&
+                exportState != ExportState.ChoosingFile,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Export History")
         }
 
         QuizButton(text = "Back", onClick = onBack, isSecondary = true)
