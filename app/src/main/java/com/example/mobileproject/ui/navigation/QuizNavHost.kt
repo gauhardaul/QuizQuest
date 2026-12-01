@@ -158,7 +158,8 @@ fun QuizNavHost(
                 error = error,
                 onStatistics = { navController.navigate("statistics") },
                 options = options,
-                onTopicSelected = historyViewModel::selectTopic
+                onTopicSelected = historyViewModel::selectTopic,
+                onSortSelected = historyViewModel::selectSort
             )
         }
 

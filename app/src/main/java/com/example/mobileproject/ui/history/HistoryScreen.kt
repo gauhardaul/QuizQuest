@@ -2,6 +2,7 @@ package com.example.mobileproject.ui.history
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,6 +13,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,9 +39,11 @@ fun HistoryScreen(
     error: String? = null,
     onStatistics: () -> Unit,
     options: HistoryOptions,
-    onTopicSelected: (HistoryTopic) -> Unit
+    onTopicSelected: (HistoryTopic) -> Unit,
+    onSortSelected: (HistorySort) -> Unit
 ) {
     val visibleHistory = remember(history, options) { history?.let(options::applyTo) }
+    var sortMenuOpen by remember { mutableStateOf(false) }
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var deletingId by rememberSaveable { mutableStateOf<Long?>(null) }
 
@@ -72,6 +77,28 @@ fun HistoryScreen(
                             onClick = { onTopicSelected(topic) },
                             label = { Text(topic.label) }
                         )
+                    }
+                }
+            }
+
+            item {
+                Box {
+                    TextButton(onClick = { sortMenuOpen = true }) {
+                        Text(options.sort.label)
+                    }
+                    DropdownMenu(
+                        expanded = sortMenuOpen,
+                        onDismissRequest = { sortMenuOpen = false }
+                    ) {
+                        for (sort in HistorySort.entries) {
+                            DropdownMenuItem(
+                                text = { Text(sort.label) },
+                                onClick = {
+                                    onSortSelected(sort)
+                                    sortMenuOpen = false
+                                }
+                            )
+                        }
                     }
                 }
             }
