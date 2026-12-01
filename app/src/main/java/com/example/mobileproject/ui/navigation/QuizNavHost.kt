@@ -1,20 +1,30 @@
 
 package com.example.mobileproject.ui.navigation
 
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.mobileproject.data.QuizConfig
+import com.example.mobileproject.data.QuizDifficulty
 import com.example.mobileproject.ui.history.HistoryScreen
 import com.example.mobileproject.ui.history.HistoryViewModel
 import com.example.mobileproject.ui.quiz.QuizScreen
 import com.example.mobileproject.ui.quiz.QuizViewModel
 import com.example.mobileproject.ui.results.ResultsScreen
 import com.example.mobileproject.ui.topics.TopicsScreen
+
+private const val quizDestination = "quiz/{topicId}?difficulty={difficulty}&amount={amount}"
+
+private fun quizRoute(topic: String, config: QuizConfig): String =
+    "quiz/${Uri.encode(topic)}?difficulty=${config.difficulty.apiValue}&amount=${config.amount}"
 
 @Composable
 fun QuizNavHost(
@@ -39,8 +49,9 @@ fun QuizNavHost(
                 darkTheme = darkTheme,
                 onDarkThemeChange = onDarkThemeChange,
                 onTopicClick = { topic ->
-                    quizViewModel.startQuiz(topic)
-                    navController.navigate("quiz/$topic")
+                    val config = QuizConfig()
+                    quizViewModel.startQuiz(topic, config)
+                    navController.navigate(quizRoute(topic, config))
                 },
                 onHistoryClick = {
                     navController.navigate("history")
@@ -49,14 +60,31 @@ fun QuizNavHost(
         }
 
 
-        composable("quiz/{topicId}") { entry ->
+        composable(
+            route = quizDestination,
+            arguments = listOf(
+                navArgument("difficulty") {
+                    type = NavType.StringType
+                    defaultValue = QuizConfig().difficulty.apiValue
+                },
+                navArgument("amount") {
+                    type = NavType.IntType
+                    defaultValue = QuizConfig().amount
+                }
+            )
+        ) { entry ->
+            val topicId = entry.arguments?.getString("topicId") ?: "Math"
+            val difficulty = QuizDifficulty.entries.firstOrNull {
+                it.apiValue == entry.arguments?.getString("difficulty")
+            } ?: QuizConfig().difficulty
+            val amount = entry.arguments?.getInt("amount")
+                ?.takeIf { it in QuizConfig.supportedAmounts } ?: QuizConfig().amount
+            val config = QuizConfig(difficulty, amount)
 
-            val topicId =
-                entry.arguments?.getString("topicId") ?: "Math"
-
-            LaunchedEffect(topicId) {
-                if (quizViewModel.uiState.value.topic != topicId) {
-                    quizViewModel.startQuiz(topicId)
+            LaunchedEffect(topicId, config) {
+                val state = quizViewModel.uiState.value
+                if (state.topic != topicId || state.config != config) {
+                    quizViewModel.startQuiz(topicId, config)
                 }
             }
 
@@ -93,8 +121,9 @@ fun QuizNavHost(
                 total = result.total,
                 saveFailed = saveFailed,
                 onRetryClick = {
-                    quizViewModel.startQuiz(result.topic, quizViewModel.uiState.value.config)
-                    navController.navigate("quiz/${result.topic}") {
+                    val config = quizViewModel.uiState.value.config
+                    quizViewModel.startQuiz(result.topic, config)
+                    navController.navigate(quizRoute(result.topic, config)) {
                         popUpTo("topics")
                     }
                 },
