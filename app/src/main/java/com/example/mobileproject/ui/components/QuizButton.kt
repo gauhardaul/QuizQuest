@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -21,7 +22,8 @@ fun QuizButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    isSecondary: Boolean = false
+    isSecondary: Boolean = false,
+    enabled: Boolean = true
 ) {
     val colors = if (isSecondary) {
         ButtonDefaults.buttonColors(
@@ -34,10 +36,11 @@ fun QuizButton(
 
     Button(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier
             .fillMaxWidth()
-            .height(52.dp),
-        shape = RoundedCornerShape(12.dp),
+            .heightIn(min = 52.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = colors
     ) {
         Text(
