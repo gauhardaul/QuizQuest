@@ -1,6 +1,7 @@
 package com.example.mobileproject.data.repository
 
 import com.example.mobileproject.data.Question
+import com.example.mobileproject.data.QuizConfig
 import com.example.mobileproject.data.remote.RetrofitInstance
 import com.example.mobileproject.data.remote.TriviaApiService
 import retrofit2.HttpException
@@ -14,7 +15,17 @@ private const val RATE_LIMIT_MESSAGE = "Too many requests. Wait a few seconds an
 class QuizRepository(
     private val api: TriviaApiService = RetrofitInstance.triviaApi
 ) {
-    suspend fun getQuestions(topic: String): List<Question> {
+    suspend fun getQuestions(topic: String): List<Question> =
+        getQuestions(topic, QUESTIONS_PER_QUIZ, difficulty = null)
+
+    suspend fun getQuestions(topic: String, config: QuizConfig): List<Question> =
+        getQuestions(topic, config.amount, config.difficulty.apiValue)
+
+    private suspend fun getQuestions(
+        topic: String,
+        amount: Int,
+        difficulty: String?
+    ): List<Question> {
         val category = when (topic) {
             "Math" -> 19
             "IT" -> 18
@@ -23,7 +34,7 @@ class QuizRepository(
         }
 
         val response = try {
-            api.getQuestions(amount = QUESTIONS_PER_QUIZ, category = category)
+            api.getQuestions(amount = amount, category = category, difficulty = difficulty)
         } catch (error: HttpException) {
             if (error.code() == 429) throw IOException(RATE_LIMIT_MESSAGE, error)
             throw error

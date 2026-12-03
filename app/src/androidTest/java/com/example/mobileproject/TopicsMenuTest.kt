@@ -17,7 +17,7 @@ class TopicsMenuTest {
         compose.setQuizTestContent()
 
         compose.onNodeWithText("Choose a topic").assertExists()
-        compose.onAllNodesWithText("3 questions", substring = true).assertCountEquals(3)
+        compose.onAllNodesWithText("5 questions", substring = true).assertCountEquals(3)
 
         for (topic in listOf("Math", "IT", "Science")) {
             compose.onNodeWithText(topic, substring = true).performClick()

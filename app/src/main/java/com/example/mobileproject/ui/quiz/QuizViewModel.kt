@@ -3,6 +3,7 @@ package com.example.mobileproject.ui.quiz
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mobileproject.data.Question
+import com.example.mobileproject.data.QuizConfig
 import com.example.mobileproject.data.QuizResult
 import com.example.mobileproject.data.repository.QuizRepository
 import kotlinx.coroutines.CancellationException
@@ -23,18 +24,22 @@ enum class QuizLoadState {
 data class QuizUiState(
     val loadState: QuizLoadState = QuizLoadState.Loading,
     val topic: String = "",
+    val config: QuizConfig = QuizConfig(),
     val questions: List<Question> = emptyList(),
     val questionIndex: Int = 0,
     val selectedAnswer: String? = null,
     val score: Int = 0,
     val isFinished: Boolean = false
 ) {
+    val answerProgress: Float
+        get() = if (questions.isEmpty()) 0f else questionIndex.toFloat() / questions.size
+
     val currentQuestion: Question?
         get() = questions.getOrNull(questionIndex)
 }
 
 class QuizViewModel(
-    private val loadQuestions: suspend (String) -> List<Question> = QuizRepository()::getQuestions,
+    private val loadQuestions: suspend (String, QuizConfig) -> List<Question> = QuizRepository()::getQuestions,
     private val saveResult: suspend (QuizResult) -> Unit
 ) : ViewModel() {
     private var loadJob: Job? = null
@@ -47,22 +52,22 @@ class QuizViewModel(
     private val _saveFailed = MutableStateFlow(false)
     val saveFailed: StateFlow<Boolean> = _saveFailed.asStateFlow()
 
-    fun startQuiz(topic: String) {
+    fun startQuiz(topic: String, config: QuizConfig = QuizConfig()) {
         loadJob?.cancel()
         _completedResult.value = null
         _saveFailed.value = false
-        _uiState.value = QuizUiState(topic = topic)
+        _uiState.value = QuizUiState(topic = topic, config = config)
         loadJob = viewModelScope.launch {
             try {
-                val questions = loadQuestions(topic)
+                val questions = loadQuestions(topic, config)
                 ensureActive()
                 val loadState = if (questions.isEmpty()) QuizLoadState.Empty else QuizLoadState.Success
-                _uiState.value = QuizUiState(loadState = loadState, topic = topic, questions = questions)
+                _uiState.value = QuizUiState(loadState = loadState, topic = topic, config = config, questions = questions)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
                 ensureActive()
-                _uiState.value = QuizUiState(loadState = QuizLoadState.Error, topic = topic)
+                _uiState.value = QuizUiState(loadState = QuizLoadState.Error, topic = topic, config = config)
             }
         }
     }
@@ -74,7 +79,7 @@ class QuizViewModel(
     fun retry() {
         val state = _uiState.value
         if (state.loadState == QuizLoadState.Error || state.loadState == QuizLoadState.Empty) {
-            startQuiz(state.topic)
+            startQuiz(state.topic, state.config)
         }
     }
 

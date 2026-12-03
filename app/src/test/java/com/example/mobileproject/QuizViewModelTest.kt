@@ -1,5 +1,7 @@
 package com.example.mobileproject
 
+import com.example.mobileproject.data.QuizConfig
+import com.example.mobileproject.data.QuizDifficulty
 import com.example.mobileproject.data.QuizResult
 import com.example.mobileproject.data.questionsFor
 import com.example.mobileproject.ui.quiz.QuizLoadState
@@ -35,9 +37,10 @@ class QuizViewModelTest {
 
     @Test
     fun retriesTheSameTopicAfterErrorAndEmptyResponses() = runTest {
-        val calls = mutableListOf<String>()
-        val quiz = QuizViewModel(loadQuestions = { topic ->
-            calls += topic
+        val calls = mutableListOf<Pair<String, QuizConfig>>()
+        val config = QuizConfig(QuizDifficulty.Hard, 10)
+        val quiz = QuizViewModel(loadQuestions = { topic, requested ->
+            calls += topic to requested
             when (calls.size) {
                 1 -> throw IOException("Offline")
                 2 -> emptyList()
@@ -45,7 +48,7 @@ class QuizViewModelTest {
             }
         }, saveResult = {})
 
-        quiz.startQuiz("IT")
+        quiz.startQuiz("IT", config)
         assertEquals(QuizLoadState.Loading, quiz.uiState.value.loadState)
         runCurrent()
         assertEquals(QuizLoadState.Error, quiz.uiState.value.loadState)
@@ -57,14 +60,15 @@ class QuizViewModelTest {
         quiz.retry()
         runCurrent()
         assertEquals(QuizLoadState.Success, quiz.uiState.value.loadState)
-        assertEquals(listOf("IT", "IT", "IT"), calls)
+        assertEquals(List(3) { "IT" to config }, calls)
+        assertEquals(config, quiz.uiState.value.config)
         assertEquals(3, quiz.uiState.value.questions.size)
     }
 
     @Test
     fun changingTopicCancelsTheOldRequest() = runTest {
         var wasCancelled = false
-        val quiz = QuizViewModel(loadQuestions = { topic ->
+        val quiz = QuizViewModel(loadQuestions = { topic, _ ->
             if (topic == "Math") {
                 try {
                     awaitCancellation()
@@ -88,7 +92,7 @@ class QuizViewModelTest {
     @Test
     fun publishesTheScoreOnceAndResetsOnlyTheCurrentAttempt() = runTest {
         val saved = mutableListOf<QuizResult>()
-        val quiz = QuizViewModel(loadQuestions = { questionsFor(it) }, saveResult = { saved += it })
+        val quiz = QuizViewModel(loadQuestions = { topic, _ -> questionsFor(topic) }, saveResult = { saved += it })
         quiz.startQuiz("Math")
         runCurrent()
         assertFalse(quiz.nextQuestion())
@@ -117,7 +121,7 @@ class QuizViewModelTest {
     @Test
     fun failedWriteKeepsTheCompletedScoreAvailable() = runTest {
         val quiz = QuizViewModel(
-            loadQuestions = { questionsFor(it).take(1) },
+            loadQuestions = { topic, _ -> questionsFor(topic).take(1) },
             saveResult = { throw IOException("Disk write failed") }
         )
         quiz.startQuiz("Math")
@@ -128,5 +132,29 @@ class QuizViewModelTest {
 
         assertEquals(QuizResult("Math", 1, 1), quiz.completedResult.value)
         assertTrue(quiz.saveFailed.value)
+    }
+
+    @Test
+    fun progressAndScoreUseTheQuestionsActuallyReturned() = runTest {
+        val saved = mutableListOf<QuizResult>()
+        val quiz = QuizViewModel(
+            loadQuestions = { topic, _ -> questionsFor(topic).take(2) },
+            saveResult = { saved += it }
+        )
+
+        quiz.startQuiz("Math", QuizConfig(QuizDifficulty.Medium, 5))
+        runCurrent()
+        assertEquals(0f, quiz.uiState.value.answerProgress, 0.001f)
+
+        quiz.selectAnswer("4")
+        assertFalse(quiz.nextQuestion())
+        assertEquals(0.5f, quiz.uiState.value.answerProgress, 0.001f)
+
+        quiz.selectAnswer("18")
+        assertTrue(quiz.nextQuestion())
+        assertFalse(quiz.nextQuestion())
+        runCurrent()
+        assertEquals(1f, quiz.uiState.value.answerProgress, 0.001f)
+        assertEquals(listOf(QuizResult("Math", 1, 2)), saved)
     }
 }

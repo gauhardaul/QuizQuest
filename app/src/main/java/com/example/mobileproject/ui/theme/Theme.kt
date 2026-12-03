@@ -22,8 +22,11 @@ private val LightColorScheme = lightColorScheme(
     onTertiary = Color.White,
     background = QuizBackground,
     onBackground = QuizText,
-    surface = QuizBackground,
-    onSurface = QuizText
+    surface = Color(0xFFFFFBFF),
+    onSurface = QuizText,
+    surfaceVariant = Color(0xFFF2EBF8),
+    onSurfaceVariant = Color(0xFF53465F),
+    outlineVariant = Color(0xFFDCCFE8)
 )
 
 private val DarkColorScheme = darkColorScheme(
@@ -35,8 +38,11 @@ private val DarkColorScheme = darkColorScheme(
     tertiary = QuizOrangeDark,
     background = QuizBackgroundDark,
     onBackground = QuizTextDark,
-    surface = QuizBackgroundDark,
-    onSurface = QuizTextDark
+    surface = Color(0xFF241B30),
+    onSurface = QuizTextDark,
+    surfaceVariant = Color(0xFF342842),
+    onSurfaceVariant = Color(0xFFD3C3DF),
+    outlineVariant = Color(0xFF534466)
 )
 
 @Composable

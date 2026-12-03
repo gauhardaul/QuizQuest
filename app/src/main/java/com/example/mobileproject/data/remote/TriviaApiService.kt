@@ -9,6 +9,7 @@ interface TriviaApiService {
         @Query("amount") amount: Int,
         @Query("category") category: Int,
         @Query("type") type: String = "multiple",
-        @Query("encode") encoding: String = "url3986"
+        @Query("encode") encoding: String = "url3986",
+        @Query("difficulty") difficulty: String? = null
     ): TriviaResponse
 }

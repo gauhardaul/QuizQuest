@@ -2,13 +2,10 @@
 package com.example.mobileproject.ui.topics
 
 import androidx.lifecycle.ViewModel
-import com.example.mobileproject.data.repository.QUESTIONS_PER_QUIZ
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-data class QuizTopic(val name: String, val description: String) {
-    val questionCount: Int = QUESTIONS_PER_QUIZ
-}
+data class QuizTopic(val name: String, val description: String)
 
 class TopicsViewModel : ViewModel() {
 

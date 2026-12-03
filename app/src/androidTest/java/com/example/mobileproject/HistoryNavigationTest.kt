@@ -1,6 +1,10 @@
 package com.example.mobileproject
 
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import org.junit.Rule
@@ -16,6 +20,7 @@ class HistoryNavigationTest {
 
         compose.onNodeWithText("History").performClick()
         compose.onNodeWithText("No results yet").assertExists()
+        compose.onNodeWithText("Export History").assertIsNotEnabled()
         compose.onNodeWithText("Back").performClick()
 
         finishQuiz("Math", "4", "21", "6")
@@ -24,12 +29,17 @@ class HistoryNavigationTest {
 
         compose.onNodeWithText("History").performClick()
         compose.onNodeWithText("No results yet").assertDoesNotExist()
-        compose.onNodeWithText("Math").assertExists()
+        compose.onAllNodesWithText("Math").assertCountEquals(2)
         compose.onNodeWithText("3/3").assertExists()
-        compose.onNodeWithText("IT").assertExists()
+        compose.onAllNodesWithText("IT").assertCountEquals(2)
         compose.onNodeWithText("2/3").assertExists()
-        compose.onNodeWithText("Science").assertExists()
+        compose.onAllNodesWithText("Science").assertCountEquals(2)
         compose.onNodeWithText("0/3").assertExists()
+        compose.onAllNodesWithText("IT")[0].performClick()
+        compose.onNodeWithText("2/3").assertExists()
+        compose.onNodeWithText("3/3").assertDoesNotExist()
+        compose.onNodeWithText("0/3").assertDoesNotExist()
+        compose.onNodeWithText("Export History").assertIsEnabled()
 
         compose.onNodeWithText("Back").performClick()
         compose.onNodeWithText("QuizQuest").assertExists()

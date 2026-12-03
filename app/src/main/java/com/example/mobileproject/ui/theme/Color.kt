@@ -2,17 +2,17 @@ package com.example.mobileproject.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val QuizPurple = Color(0xFF6455D8)
-val QuizPurpleLight = Color(0xFFF0EDFF)
-val QuizPurpleDeep = Color(0xFF3B2F99)
+val QuizPurple = Color(0xFF6841B3)
+val QuizPurpleLight = Color(0xFFEEE5FA)
+val QuizPurpleDeep = Color(0xFF3B226B)
 val QuizTeal = Color(0xFF159B85)
 val QuizOrange = Color(0xFFE68B3E)
-val QuizBackground = Color(0xFFF8F7FD)
-val QuizText = Color(0xFF25213A)
+val QuizBackground = Color(0xFFF9F6FC)
+val QuizText = Color(0xFF211831)
 
-val QuizPurpleDark = Color(0xFFC7BFFF)
-val QuizPurpleDarkContainer = Color(0xFF4A3DB0)
+val QuizPurpleDark = Color(0xFFD9BEFF)
+val QuizPurpleDarkContainer = Color(0xFF473064)
 val QuizTealDark = Color(0xFF7FD8C6)
 val QuizOrangeDark = Color(0xFFFFB77C)
-val QuizBackgroundDark = Color(0xFF1B1928)
-val QuizTextDark = Color(0xFFE8E4F5)
+val QuizBackgroundDark = Color(0xFF1C1625)
+val QuizTextDark = Color(0xFFF3EAF9)
